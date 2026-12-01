@@ -1,0 +1,27 @@
+MEUS PLANTOES - PWA
+
+Conteudo da pasta:
+  index.html      o app
+  manifest.json   nome, cores e icones
+  sw.js           faz o app abrir sem internet
+  icons/          icones do app
+
+IMPORTANTE: um PWA so instala se estiver em um endereco https.
+Abrir o index.html direto do celular NAO instala.
+
+OPCAO MAIS FACIL - Netlify Drop (sem conta de programador):
+  1. Acesse app.netlify.com/drop
+  2. Arraste a PASTA INTEIRA (descompactada) para a pagina
+  3. Ele gera um link https. Abra esse link no celular.
+
+OPCAO GITHUB PAGES:
+  1. Crie um repositorio no GitHub e envie todos os arquivos
+  2. Settings > Pages > Deploy from a branch > main > / (root)
+  3. Abra o link https://SEU-USUARIO.github.io/NOME-DO-REPO/
+
+INSTALAR NO CELULAR (com o link aberto):
+  Android (Chrome): menu ⋮ > Instalar app / Adicionar a tela inicial
+  iPhone (Safari): Compartilhar > Adicionar a Tela de Inicio
+
+Seus dados ficam salvos so no aparelho/navegador onde voce usa.
+Se instalar o app e depois abrir pelo navegador, podem ser "bancos" separados.

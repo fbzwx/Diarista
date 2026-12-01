@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#120d1f">
+<title>Meus Plantões</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Plantões">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#120d1f;--card:#1d1530;--tx:#f1ebff;--mut:#a99cc7;--pri:#7c3aed;--on:#fff;--ok:#4ade80;--bd:#34264f;--okbg:#1a2b2a;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120d1f;--card:#1d1530;--tx:#f1ebff;--mut:#a99cc7;--pri:#7c3aed;--on:#fff;--ok:#4ade80;--bd:#34264f;--okbg:#1a2b2a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#120d1f;--card:#1d1530;--tx:#f1ebff;--mut:#a99cc7;--pri:#7c3aed;--on:#fff;--ok:#4ade80;--bd:#34264f;--okbg:#1a2b2a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:4px 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav b{font-size:.95rem;text-align:center}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 14px;cursor:pointer}
+.day{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px;margin-bottom:8px;border-radius:12px;text-align:left}
+.day small{color:var(--mut);display:block}
+.day.on{background:var(--okbg);border-color:var(--ok)}
+.day.today{outline:2px solid #a78bfa}
+.chk{font-weight:700;color:var(--ok)}
+.day.no{background:var(--card);border-color:#d9534f}
+.day.we{opacity:.55;cursor:default}
+.no-t{font-weight:700;color:#d9534f}
+.big{text-align:center;background:var(--pri);color:var(--on);border-radius:16px;padding:18px;margin-bottom:14px}
+.big .n{font-size:2.6rem;font-weight:800;line-height:1}
+.big .l{font-size:.85rem;opacity:.9;margin-top:6px}
+.off{color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stat{background:var(--bg);border-radius:12px;padding:10px}
+.stat span{display:block;color:var(--mut);font-size:.75rem}
+.stat b{font-size:1.15rem}
+label{display:block;font-size:.8rem;color:var(--mut);margin:8px 0 4px}
+input{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:8px}
+.hint{font-size:.75rem;color:var(--mut);margin-top:6px}
+</style>
+</head>
+<body>
+<h1>🌙 Meus Plantões</h1>
+
+<div class="big"><div class="n" id="cd">—</div><div class="l" id="cdl">Defina o início do ciclo em Configurações</div></div>
+
+<div class="card">
+  <div class="nav">
+    <button id="prev" aria-label="Semana anterior">◀</button>
+    <b id="range"></b>
+    <button id="next" aria-label="Próxima semana">▶</button>
+  </div>
+  <div id="days"></div>
+  <button id="today" style="width:100%">Ir para esta semana</button>
+</div>
+
+<div class="card">
+  <b>Pagamento a cada 15 dias trabalhados (seg a sex)</b>
+  <div class="grid">
+    <div class="stat"><span>Ciclo atual</span><b id="cyc">—</b></div>
+    <div class="stat"><span>Dias trabalhados</span><b id="cnt">—</b></div>
+    <div class="stat"><span>Se não faltar mais, recebo em</span><b id="ideal">—</b></div>
+    <div class="stat"><span>Com as faltas marcadas</span><b id="proj">—</b></div>
+    <div class="stat"><span>Valor do ciclo (15 dias)</span><b id="est">—</b></div>
+    <div class="stat"><span>Faltas no ciclo</span><b id="abs">—</b></div>
+  </div>
+</div>
+
+<div class="card">
+  <b>Configurações</b>
+  <div class="row">
+    <div style="flex:1"><label for="start">Primeiro dia do ciclo atual</label><input type="date" id="start"></div>
+    <div style="flex:1"><label for="rate">Valor da diária (R$)</label><input type="number" id="rate" inputmode="decimal" min="0" step="0.01" placeholder="0,00"></div>
+  </div>
+  <p class="hint">Você trabalha de segunda a sexta. Toque em um dia para marcar falta. O pagamento cai no dia do 15º dia trabalhado; cada falta empurra a data. Dados salvos só neste aparelho.</p>
+</div>
+
+<script>
+const DN=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+const MS=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const $=id=>document.getElementById(id);
+let S={abs:{},start:"",rate:""};
+try{const r=localStorage.getItem("plantoes2");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("plantoes2",JSON.stringify(S))}catch(e){}};
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=k=>{const[a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=d=>DN[d.getDay()].slice(0,3)+", "+d.getDate()+" "+MS[d.getMonth()];
+const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const weekStart=d=>addD(d,-d.getDay());
+const wd=d=>d.getDay()>=1&&d.getDay()<=5;
+let ws=weekStart(today());
+
+function payFrom(cs,ignoreFuture){
+  const t=today();let d=cs,n=0;
+  for(let i=0;i<400;i++){
+    if(wd(d)&&!(S.abs[key(d)]&&!(ignoreFuture&&d>=t)))n++;
+    if(n===15)return d;
+    d=addD(d,1);
+  }
+  return d;
+}
+function cycle(){
+  if(!S.start)return null;
+  const t=today();let cs=parse(S.start);
+  for(let i=0;i<300;i++){
+    const pay=payFrom(cs,false);
+    if(pay>=t)return{cs,pay,ideal:payFrom(cs,true)};
+    cs=addD(pay,1);
+  }
+  return null;
+}
+function render(){
+  const c=cycle(),t=today(),tk=key(t);
+  $("range").textContent=fmt(ws).slice(5)+" – "+fmt(addD(ws,6)).slice(5)+" "+addD(ws,6).getFullYear();
+  $("days").innerHTML="";
+  for(let i=0;i<7;i++){
+    const d=addD(ws,i),k=key(d),w=wd(d),no=!!S.abs[k];
+    let tag="";
+    if(c&&d>=c.cs&&d<=c.pay)tag=" · ciclo atual";
+    if(c&&k===key(c.pay))tag=" · 💰 pagamento";
+    const b=document.createElement("button");
+    b.className="day"+(!w?" we":no?" no":" on")+(k===tk?" today":"");
+    const st=!w?'<span class="off">Fim de semana</span>':no?'<span class="no-t">✖ Faltei</span>':'<span class="chk">✔ Trabalho</span>';
+    b.innerHTML='<span><b>'+DN[d.getDay()]+'</b><small>'+d.getDate()+" "+MS[d.getMonth()]+tag+'</small></span>'+st;
+    if(w)b.onclick=()=>{if(S.abs[k])delete S.abs[k];else S.abs[k]=1;save();render()};
+    $("days").appendChild(b);
+  }
+  if(!c){
+    $("cd").textContent="—";$("cdl").textContent="Defina o início do ciclo em Configurações";
+    ["cyc","cnt","ideal","proj","est","abs"].forEach(i=>$(i).textContent="—");return;
+  }
+  let n=0,f=0;
+  for(let d=c.cs;d<=t&&d<=c.pay;d=addD(d,1)){if(wd(d)){if(S.abs[key(d)])f++;else n++}}
+  const left=Math.round((c.pay-t)/864e5);
+  $("cd").textContent=left===0?"Hoje!":left;
+  $("cdl").textContent=left===0?"É dia de receber 💰":(left===1?"dia":"dias")+" para receber ("+fmt(c.pay)+")";
+  $("cyc").textContent=c.cs.getDate()+" "+MS[c.cs.getMonth()]+" – "+c.pay.getDate()+" "+MS[c.pay.getMonth()];
+  $("cnt").textContent=Math.min(n,15)+" de 15";
+  $("ideal").textContent=fmt(c.ideal);
+  $("proj").textContent=fmt(c.pay);
+  $("abs").textContent=f;
+  const r=parseFloat(S.rate);
+  $("est").textContent=r>0?brl(15*r):"—";
+}
+$("prev").onclick=()=>{ws=addD(ws,-7);render()};
+$("next").onclick=()=>{ws=addD(ws,7);render()};
+$("today").onclick=()=>{ws=weekStart(today());render()};
+$("start").value=S.start;$("rate").value=S.rate;
+$("start").onchange=e=>{S.start=e.target.value;save();render()};
+$("rate").oninput=e=>{S.rate=e.target.value;save();render()};
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>
