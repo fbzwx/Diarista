@@ -141,9 +141,9 @@ function render(){
   }
   let n=0,f=0;
   for(let d=c.cs;d<=t&&d<=c.pay;d=addD(d,1)){if(wd(d)){if(S.abs[key(d)])f++;else n++}}
-  const left=Math.round((c.pay-t)/864e5);
+  let left=0;for(let d=addD(t,1);d<=c.pay;d=addD(d,1)){if(wd(d)&&!S.abs[key(d)])left++}
   $("cd").textContent=left===0?"Hoje!":left;
-  $("cdl").textContent=left===0?"É dia de receber 💰":(left===1?"dia":"dias")+" para receber ("+fmt(c.pay)+")";
+  $("cdl").textContent=left===0?"É dia de receber 💰":(left===1?"dia trabalhado":"dias trabalhados")+" para receber ("+fmt(c.pay)+")";
   $("cyc").textContent=c.cs.getDate()+" "+MS[c.cs.getMonth()]+" – "+c.pay.getDate()+" "+MS[c.pay.getMonth()];
   $("cnt").textContent=Math.min(n,15)+" de 15";
   $("ideal").textContent=fmt(c.ideal);
